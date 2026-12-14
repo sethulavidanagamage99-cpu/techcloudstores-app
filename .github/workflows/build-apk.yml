@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -20,11 +20,12 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Bootstrap Flutter Android project if missing
+      - name: Generate Android folder safely without touching lib/ or pubspec.yaml
         run: |
-          if [ ! -d "android" ]; then
-            flutter create --org com.techcloudstores --project-name techcloud_vpn .
-          fi
+          mkdir -p /tmp/flutter_tpl
+          cd /tmp/flutter_tpl
+          flutter create --platforms=android --org com.techcloudstores --project-name techcloud_vpn .
+          cp -r /tmp/flutter_tpl/android "$GITHUB_WORKSPACE/android"
 
       - name: Ensure Internet Permission in AndroidManifest
         run: |
